@@ -1,0 +1,272 @@
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../api';
+import { User, UserRole } from '../types';
+
+export function UserManagementPage() {
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<UserRole>('technician');
+  const [creating, setCreating] = useState(false);
+
+  async function loadUsers() {
+    try {
+      const list = await apiRequest<User[]>('/api/users/');
+      setUsers(list);
+      setError('');
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to load users.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  async function handleCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setMessage('');
+    setCreating(true);
+
+    try {
+      await apiRequest<User>('/api/users/', 'POST', {
+        username,
+        password,
+        role,
+      });
+      setMessage(`Created user ${username}.`);
+      setUsername('');
+      setPassword('');
+      setRole('technician');
+      await loadUsers();
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to create user.');
+      }
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleRoleChange(userId: number, newRole: UserRole) {
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest<User>(`/api/users/${userId}/`, 'PATCH', {
+        role: newRole,
+      });
+      setMessage('User role updated.');
+      await loadUsers();
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      }
+    }
+  }
+
+  async function handleResetPassword(userId: number, targetUsername: string) {
+    const newPassword = window.prompt(
+      `Enter a new password (min 6 chars) for ${targetUsername}:`
+    );
+    if (!newPassword) return;
+
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest<User>(`/api/users/${userId}/`, 'PATCH', {
+        password: newPassword,
+      });
+      setMessage(`Password reset for ${targetUsername}.`);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      }
+    }
+  }
+
+  async function handleToggleActive(user: User) {
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest<User>(`/api/users/${user.id}/`, 'PATCH', {
+        is_active: !user.is_active,
+      });
+      setMessage(`Updated access for ${user.username}.`);
+      await loadUsers();
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      }
+    }
+  }
+
+  async function handleDeleteUser(user: User) {
+    const confirmed = window.confirm(`Delete user ${user.username}?`);
+    if (!confirmed) return;
+
+    setError('');
+    setMessage('');
+    try {
+      await apiRequest(`/api/users/${user.id}/`, 'DELETE');
+      setMessage(`Deleted user ${user.username}.`);
+      await loadUsers();
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      }
+    }
+  }
+
+  if (loading) {
+    return <div className="text-slate-600">Loading users...</div>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-slate-900">User Management</h1>
+
+      {message && (
+        <div
+          role="status"
+          className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"
+        >
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm"
+        >
+          {error}
+        </div>
+      )}
+
+      {/* Create User Form */}
+      <form
+        onSubmit={handleCreateUser}
+        className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4"
+      >
+        <h2 className="text-lg font-bold text-slate-900">Create New User</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input
+            type="text"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Username"
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password (min 6 chars)"
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+          />
+          <select
+            value={role}
+            onChange={(e) => setRole(e.target.value as UserRole)}
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+          >
+            <option value="technician">Technician</option>
+            <option value="auditor">Auditor</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button
+            type="submit"
+            disabled={creating}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg cursor-pointer"
+          >
+            {creating ? 'Creating...' : 'Create User'}
+          </button>
+        </div>
+      </form>
+
+      {/* Users Table */}
+      <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table className="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr className="border-b border-slate-200 text-slate-600">
+              <th className="py-2 pr-4">Username</th>
+              <th className="py-2 pr-4">Role</th>
+              <th className="py-2 pr-4">Status</th>
+              <th className="py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <tr key={u.id} className="border-b border-slate-100">
+                <td className="py-2.5 pr-4 font-medium">{u.username}</td>
+                <td className="py-2.5 pr-4">
+                  <select
+                    aria-label={`Role for ${u.username}`}
+                    value={u.role}
+                    onChange={(e) =>
+                      handleRoleChange(u.id, e.target.value as UserRole)
+                    }
+                    className="px-2 py-1 border border-slate-300 rounded bg-white text-sm"
+                  >
+                    <option value="technician">technician</option>
+                    <option value="auditor">auditor</option>
+                    <option value="admin">admin</option>
+                  </select>
+                </td>
+                <td className="py-2.5 pr-4">
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                      u.is_active
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-slate-200 text-slate-600'
+                    }`}
+                  >
+                    {u.is_active ? 'Active' : 'Disabled'}
+                  </span>
+                </td>
+                <td className="py-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleResetPassword(u.id, u.username)}
+                    className="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50 text-xs cursor-pointer"
+                  >
+                    Reset Password
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(u)}
+                    className="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50 text-xs cursor-pointer"
+                  >
+                    {u.is_active ? 'Disable' : 'Enable'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteUser(u)}
+                    className="px-2.5 py-1 rounded border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs cursor-pointer"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
