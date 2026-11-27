@@ -1,7 +1,8 @@
 declare const __API_BASE_URL__: string;
 
 const envApiUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
-export const API_BASE_URL = envApiUrl || __API_BASE_URL__ || 'http://127.0.0.1:8000';
+const rawApiUrl = envApiUrl || __API_BASE_URL__ || 'http://127.0.0.1:8000';
+export const API_BASE_URL = rawApiUrl.replace(/\/+$/, '');
 
 export function getToken(): string | null {
   return localStorage.getItem('wms_access_token');
