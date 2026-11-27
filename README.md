@@ -2,10 +2,17 @@
 
 React + TypeScript + Tailwind CSS frontend for the 5×5 Warehouse Management System.
 
-## Repositories & Documentation
+## Repositories & Hosted Services
+- **UI Repository:** https://github.com/Santhosh-dev730/Warehouse_UI_Repository
+- **API Repository:** https://github.com/Santhosh-dev730/Warehouse_API_Repository
+- **Hosted UI:** https://warehouse-management-frontend-gamma.vercel.app
+- **Browser Login URL:** https://warehouse-management-frontend-gamma.vercel.app/login
+- **Hosted API:** https://warehouse-api-repository.onrender.com
+
+## Documentation
 - **Design & Decisions:** [DESIGN.md](./DESIGN.md)
 - **AI Usage Summary:** [AI_USAGE.md](./AI_USAGE.md)
-- **Backend API README:** See `backend/README.md` in the API repository.
+- **Backend Setup README:** [Warehouse_API_Repository README.md](https://github.com/Santhosh-dev730/Warehouse_API_Repository/blob/main/README.md)
 
 ## Supported Runtime
 - Node.js 20+ (tested on Node.js v24.18.0)
@@ -34,11 +41,17 @@ npm start
 - Auditor: `demo_auditor`
 - Technician: `demo_technician`
 
-*(Passwords are supplied via environment variables during seeding/evaluation and are not stored in the repository.)*
+*(Hosted passwords are supplied separately in the submission form and are not stored in the repository.)*
 
-### Running Playwright E2E Tests
+### Running Playwright E2E Tests & Recorded Results
 Start both the Django backend and the UI dev server first, then run:
 
 ```bash
 npm test
 ```
+
+- **Recorded Result (Chromium):** 3/3 tests passed (`technician can load and unload a pallet on the 5x5 warehouse map`, `auditor has read-only access to map, shuttle status, and 7-day dashboard`, `admin can access user management`).
+
+## Known Limitations
+- The hosted API runs on Render's free tier and sleeps after inactivity, so the first request after idle may take ~30–50 seconds to wake up.
+- Local evaluation uses SQLite via `SQLITE_PATH`; the hosted deployment uses Neon PostgreSQL via `DATABASE_URL`.
