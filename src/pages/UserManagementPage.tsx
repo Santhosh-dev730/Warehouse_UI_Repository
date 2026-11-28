@@ -13,6 +13,10 @@ export function UserManagementPage() {
   const [role, setRole] = useState<UserRole>('technician');
   const [creating, setCreating] = useState(false);
 
+  const [resetUser, setResetUser] = useState<User | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [resetting, setResetting] = useState(false);
+
   async function loadUsers() {
     try {
       const list = await apiRequest<User[]>('/api/users/');
@@ -77,23 +81,36 @@ export function UserManagementPage() {
     }
   }
 
-  async function handleResetPassword(userId: number, targetUsername: string) {
-    const newPassword = window.prompt(
-      `Enter a new password (min 6 chars) for ${targetUsername}:`
-    );
-    if (!newPassword) return;
+  function openResetModal(targetUser: User) {
+    setResetUser(targetUser);
+    setNewPassword('');
+    setError('');
+    setMessage('');
+  }
+
+  async function handleResetPasswordSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetUser) return;
 
     setError('');
     setMessage('');
+    setResetting(true);
+
     try {
-      await apiRequest<User>(`/api/users/${userId}/`, 'PATCH', {
+      await apiRequest<User>(`/api/users/${resetUser.id}/`, 'PATCH', {
         password: newPassword,
       });
-      setMessage(`Password reset for ${targetUsername}.`);
+      setMessage(`Password reset for ${resetUser.username}.`);
+      setResetUser(null);
+      setNewPassword('');
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
+      } else {
+        setError('Failed to reset password.');
       }
+    } finally {
+      setResetting(false);
     }
   }
 
@@ -242,7 +259,7 @@ export function UserManagementPage() {
                 <td className="py-2.5 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => handleResetPassword(u.id, u.username)}
+                    onClick={() => openResetModal(u)}
                     className="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50 text-xs cursor-pointer"
                   >
                     Reset Password
@@ -267,6 +284,57 @@ export function UserManagementPage() {
           </tbody>
         </table>
       </div>
+
+      {resetUser && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
+            <h2 className="text-lg font-bold text-slate-900 mb-1">
+              Reset Password
+            </h2>
+            <p className="text-sm text-slate-600 mb-4">
+              Enter a new password for <strong>{resetUser.username}</strong>
+            </p>
+
+            <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="reset-new-password"
+                  className="block text-sm font-medium text-slate-700 mb-1"
+                >
+                  New Password (min 6 chars)
+                </label>
+                <input
+                  id="reset-new-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter new password"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setResetUser(null)}
+                  className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetting}
+                  className="px-4 py-2 text-sm rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium cursor-pointer"
+                >
+                  {resetting ? 'Saving...' : 'Save Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
