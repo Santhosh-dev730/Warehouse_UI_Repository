@@ -17,6 +17,9 @@ export function UserManagementPage() {
   const [newPassword, setNewPassword] = useState('');
   const [resetting, setResetting] = useState(false);
 
+  const [deleteUser, setDeleteUser] = useState<User | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   async function loadUsers() {
     try {
       const list = await apiRequest<User[]>('/api/users/');
@@ -130,20 +133,32 @@ export function UserManagementPage() {
     }
   }
 
-  async function handleDeleteUser(user: User) {
-    const confirmed = window.confirm(`Delete user ${user.username}?`);
-    if (!confirmed) return;
+  function openDeleteModal(targetUser: User) {
+    setDeleteUser(targetUser);
+    setError('');
+    setMessage('');
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteUser) return;
 
     setError('');
     setMessage('');
+    setDeleting(true);
     try {
-      await apiRequest(`/api/users/${user.id}/`, 'DELETE');
-      setMessage(`Deleted user ${user.username}.`);
+      await apiRequest(`/api/users/${deleteUser.id}/`, 'DELETE');
+      setMessage(`Deleted user ${deleteUser.username}.`);
+      setDeleteUser(null);
       await loadUsers();
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
+      } else {
+        setError('Failed to delete user.');
       }
+      setDeleteUser(null);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -273,7 +288,7 @@ export function UserManagementPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeleteUser(u)}
+                    onClick={() => openDeleteModal(u)}
                     className="px-2.5 py-1 rounded border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs cursor-pointer"
                   >
                     Delete
@@ -332,6 +347,39 @@ export function UserManagementPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {deleteUser && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-sm p-6">
+            <h2 className="text-lg font-bold text-slate-900 mb-1">
+              Delete User
+            </h2>
+            <p className="text-sm text-slate-600 mb-5">
+              Are you sure you want to delete{' '}
+              <strong>{deleteUser.username}</strong>? This action cannot be
+              undone.
+            </p>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteUser(null)}
+                className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleConfirmDelete}
+                className="px-4 py-2 text-sm rounded-lg bg-rose-600 hover:bg-rose-700 disabled:bg-rose-400 text-white font-medium cursor-pointer"
+              >
+                {deleting ? 'Deleting...' : 'Delete User'}
+              </button>
+            </div>
           </div>
         </div>
       )}
