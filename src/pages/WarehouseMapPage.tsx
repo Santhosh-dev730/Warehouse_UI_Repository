@@ -263,92 +263,101 @@ export function WarehouseMapPage() {
         })}
       </div>
 
-      {/* Location / Pallet Detail Panel */}
+      {/* Location / Pallet Detail Modal */}
       {selectedLocation && (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold text-slate-900">
-              Location {selectedLocation.code} Details
-            </h2>
-            <button
-              type="button"
-              onClick={() => setSelectedLocation(null)}
-              className="text-sm text-slate-500 hover:text-slate-800 cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-slate-900">
+                Location {selectedLocation.code} Details
+              </h2>
+              <button
+                type="button"
+                onClick={() => setSelectedLocation(null)}
+                className="text-sm text-slate-500 hover:text-slate-800 font-medium cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
 
-          {selectedLocation.is_transfer_point && (
-            <p className="text-sm text-slate-600">
-              <strong>A1</strong> is the warehouse transfer point where pallets
-              enter and leave the floor via the shuttle. It does not store pallets.
-            </p>
-          )}
-
-          {!selectedLocation.is_transfer_point &&
-            selectedLocation.is_occupied &&
-            selectedLocation.pallet && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <span className="text-slate-500">Pallet Number:</span>{' '}
-                    <strong className="text-slate-900">
-                      {selectedLocation.pallet.pallet_number}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Barcode:</span>{' '}
-                    <strong className="text-slate-900">
-                      {selectedLocation.pallet.barcode}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Item / Product:</span>{' '}
-                    <strong className="text-slate-900">
-                      {selectedLocation.pallet.item_name}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Quantity:</span>{' '}
-                    <strong className="text-slate-900">
-                      {selectedLocation.pallet.quantity}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Loaded By:</span>{' '}
-                    <strong className="text-slate-900">
-                      {selectedLocation.pallet.loaded_by || 'System Seed'}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-500">Loaded At:</span>{' '}
-                    <strong className="text-slate-900">
-                      {new Date(selectedLocation.pallet.loaded_at).toLocaleString()}
-                    </strong>
-                  </div>
-                </div>
-
-                {canOperateStock && (
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      disabled={unloading}
-                      onClick={() => handleUnload(selectedLocation.code)}
-                      className="px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:bg-rose-400 text-white text-sm font-medium rounded-lg cursor-pointer"
-                    >
-                      {unloading ? 'Unloading...' : `Unload from ${selectedLocation.code}`}
-                    </button>
-                  </div>
-                )}
-              </div>
+            {selectedLocation.is_transfer_point && (
+              <p className="text-sm text-slate-600">
+                <strong>A1</strong> is the warehouse transfer point where pallets
+                enter and leave the floor via the shuttle. It does not store pallets.
+              </p>
             )}
 
-          {!selectedLocation.is_transfer_point && !selectedLocation.is_occupied && (
-            <p className="text-sm text-slate-600">
-              Storage location <strong>{selectedLocation.code}</strong> is currently free.
-            </p>
-          )}
+            {!selectedLocation.is_transfer_point &&
+              selectedLocation.is_occupied &&
+              selectedLocation.pallet && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <span className="text-slate-500">Pallet Number:</span>{' '}
+                      <strong className="text-slate-900 block">
+                        {selectedLocation.pallet.pallet_number}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Barcode:</span>{' '}
+                      <strong className="text-slate-900 block">
+                        {selectedLocation.pallet.barcode}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Item / Product:</span>{' '}
+                      <strong className="text-slate-900 block">
+                        {selectedLocation.pallet.item_name}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Quantity:</span>{' '}
+                      <strong className="text-slate-900 block">
+                        {selectedLocation.pallet.quantity}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Loaded By:</span>{' '}
+                      <strong className="text-slate-900 block">
+                        {selectedLocation.pallet.loaded_by || 'System Seed'}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Loaded At:</span>{' '}
+                      <strong className="text-slate-900 block">
+                        {new Date(selectedLocation.pallet.loaded_at).toLocaleString()}
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLocation(null)}
+                      className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    {canOperateStock && (
+                      <button
+                        type="button"
+                        disabled={unloading}
+                        onClick={() => handleUnload(selectedLocation.code)}
+                        className="px-4 py-2 bg-rose-600 hover:bg-rose-700 disabled:bg-rose-400 text-white text-sm font-medium rounded-lg cursor-pointer"
+                      >
+                        {unloading ? 'Unloading...' : `Unload from ${selectedLocation.code}`}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+            {!selectedLocation.is_transfer_point && !selectedLocation.is_occupied && (
+              <p className="text-sm text-slate-600">
+                Storage location <strong>{selectedLocation.code}</strong> is currently free.
+              </p>
+            )}
+          </div>
         </div>
       )}
 

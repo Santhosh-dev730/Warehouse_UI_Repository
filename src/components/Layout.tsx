@@ -42,10 +42,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="px-3 py-1.5 rounded-md bg-slate-800 text-sm cursor-pointer"
+          className="p-2 rounded-md bg-slate-800 hover:bg-slate-700 text-white cursor-pointer"
           aria-label="Toggle Menu"
         >
-          {menuOpen ? 'Close' : 'Menu'}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="w-5 h-5"
+          >
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+          </svg>
         </button>
       </header>
 
@@ -84,8 +93,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Desktop Left Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col bg-slate-900 text-white shrink-0">
+      {/* Desktop Left Sidebar (fixed height, no scroll) */}
+      <aside className="hidden md:flex md:w-64 md:flex-col md:h-screen md:sticky md:top-0 bg-slate-900 text-white shrink-0 overflow-hidden">
         <div className="px-5 py-5 border-b border-slate-800">
           <Link to="/" className="font-bold text-lg tracking-tight block">
             Warehouse Management
