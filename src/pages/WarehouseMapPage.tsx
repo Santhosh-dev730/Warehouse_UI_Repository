@@ -191,7 +191,7 @@ export function WarehouseMapPage() {
       )}
 
       {/* 5x5 Grid */}
-      <div className="grid grid-cols-5 gap-2 sm:gap-3">
+      <div className="grid grid-cols-5 gap-1.5 sm:gap-3 w-full">
         {locations.map((loc) => {
           const isHighlighted = highlightedCodes.includes(loc.code);
           const highlightRing = isHighlighted
@@ -205,12 +205,12 @@ export function WarehouseMapPage() {
                 type="button"
                 data-testid={`cell-${loc.code}`}
                 onClick={() => handleCellClick(loc)}
-                className={`min-h-[84px] sm:min-h-[96px] p-2 sm:p-3 rounded-xl border-2 border-blue-500 bg-blue-50 hover:bg-blue-100 text-left flex flex-col justify-between transition cursor-pointer ${highlightRing}`}
+                className={`min-w-0 min-h-[72px] sm:min-h-[96px] p-1.5 sm:p-3 rounded-xl border-2 border-blue-500 bg-blue-50 hover:bg-blue-100 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden ${highlightRing}`}
               >
-                <span className="font-bold text-blue-900 text-sm sm:text-base">
+                <span className="font-bold text-blue-900 text-xs sm:text-base">
                   {loc.code}
                 </span>
-                <span className="text-[11px] sm:text-xs font-semibold text-blue-800 uppercase">
+                <span className="text-[9px] sm:text-xs font-semibold text-blue-800 uppercase truncate">
                   TRANSFER
                 </span>
               </button>
@@ -224,17 +224,17 @@ export function WarehouseMapPage() {
                 type="button"
                 data-testid={`cell-${loc.code}`}
                 onClick={() => handleCellClick(loc)}
-                className={`min-h-[84px] sm:min-h-[96px] p-2 sm:p-3 rounded-xl border-2 border-rose-500 bg-rose-50 hover:bg-rose-100 text-left flex flex-col justify-between transition cursor-pointer ${highlightRing}`}
+                className={`min-w-0 min-h-[72px] sm:min-h-[96px] p-1.5 sm:p-3 rounded-xl border-2 border-rose-500 bg-rose-50 hover:bg-rose-100 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden ${highlightRing}`}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-bold text-rose-900 text-sm sm:text-base">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+                  <span className="font-bold text-rose-900 text-xs sm:text-base">
                     {loc.code}
                   </span>
-                  <span className="text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-200 text-rose-900">
+                  <span className="text-[8px] sm:text-xs font-semibold px-1 sm:px-1.5 py-0.5 rounded bg-rose-200 text-rose-900 w-fit">
                     OCCUPIED
                   </span>
                 </div>
-                <div className="text-xs text-rose-800 truncate">
+                <div className="text-[10px] sm:text-xs text-rose-800 truncate">
                   {loc.pallet.pallet_number}
                 </div>
               </button>
@@ -247,17 +247,19 @@ export function WarehouseMapPage() {
               type="button"
               data-testid={`cell-${loc.code}`}
               onClick={() => handleCellClick(loc)}
-              className={`min-h-[84px] sm:min-h-[96px] p-2 sm:p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left flex flex-col justify-between transition cursor-pointer ${highlightRing}`}
+              className={`min-w-0 min-h-[72px] sm:min-h-[96px] p-1.5 sm:p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left flex flex-col justify-between transition cursor-pointer overflow-hidden ${highlightRing}`}
             >
-              <div className="flex items-center justify-between gap-1">
-                <span className="font-bold text-emerald-900 text-sm sm:text-base">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+                <span className="font-bold text-emerald-900 text-xs sm:text-base">
                   {loc.code}
                 </span>
-                <span className="text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900">
+                <span className="text-[8px] sm:text-xs font-semibold px-1 sm:px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 w-fit">
                   FREE
                 </span>
               </div>
-              <span className="text-xs text-emerald-700">Available</span>
+              <span className="hidden sm:inline text-xs text-emerald-700">
+                Available
+              </span>
             </button>
           );
         })}
