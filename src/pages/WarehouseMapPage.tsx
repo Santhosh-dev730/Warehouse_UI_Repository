@@ -133,7 +133,7 @@ export function WarehouseMapPage() {
           </h1>
           {mapData && (
             <p className="text-sm text-slate-600 mt-0.5">
-              5×5 Floor Grid · Occupied: <strong>{mapData.summary.occupied}</strong> /{' '}
+              Occupied: <strong>{mapData.summary.occupied}</strong> /{' '}
               {mapData.summary.total_storage} · Free:{' '}
               <strong>{mapData.summary.free}</strong>
             </p>

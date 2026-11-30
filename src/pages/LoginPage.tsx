@@ -14,7 +14,7 @@ export function LoginPage() {
 
   // Wake up the hosted backend while the user types their credentials
   useEffect(() => {
-    apiRequest('/health/').catch(() => {});
+    apiRequest('/health/').catch(() => { });
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -43,7 +43,7 @@ export function LoginPage() {
           Warehouse Management
         </h1>
         <p className="text-sm text-slate-500 text-center mt-1 mb-6">
-          Sign in to access the 5×5 warehouse floor
+          Sign in to access the warehouse floor
         </p>
 
         {error && (

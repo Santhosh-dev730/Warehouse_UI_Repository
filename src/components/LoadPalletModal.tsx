@@ -22,6 +22,7 @@ export function LoadPalletModal({
     defaultLoc = freeLocations[0].code;
   }
 
+  
   const [palletNumber, setPalletNumber] = useState('');
   const [barcode, setBarcode] = useState('');
   const [itemName, setItemName] = useState('');
