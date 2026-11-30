@@ -1,7 +1,8 @@
 # AI Usage Summary
 
 ## Tools Used
-- An AI coding assistant was used to help plan the project structure, draft the Django REST Framework API and React + TypeScript + Tailwind CSS components, and write initial Playwright tests and documentation.
+- **ChatGPT:** Used to plan the overall project structure, database schema, and workflow breakdown.
+- **Claude / AI Coding Assistant:** Used to clarify project doubts, draft and simplify the Django REST Framework API and React + TypeScript + Tailwind CSS components, and write Playwright E2E tests and documentation.
 
 ## Verification & Ownership
 - Every backend and frontend file was reviewed and simplified into straightforward `for` loops, `if/else` statements, and standard REST API views so the full system can be explained directly.
